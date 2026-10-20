@@ -2,25 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/iddrawer3"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/foca"
     android:gravity="center"
     android:orientation="vertical"
-    tools:context=".MainActivity">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Tela 01"
-        android:textSize="34sp" />
-
-    <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="0"
-        android:text="ir pra tela 02"
-        android:textSize="34sp" />
-
-</LinearLayout>
+    tools:context=".MainActivity"/>
