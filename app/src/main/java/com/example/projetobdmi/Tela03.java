@@ -1,14 +1,11 @@
 package com.example.projetobdmi;
 
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-
-
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -60,29 +57,28 @@ public class Tela03 extends AppCompatActivity implements View.OnClickListener{
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem menuItem) {
-                if(menuItem.getItemId() == R.id.idhome){
-                    drawerLayout.closeDrawers();
+                int id = menuItem.getItemId();
+                drawerLayout.closeDrawers();
+                if (id == R.id.idhome) {
                     startActivity(new Intent(Tela03.this, TelaHome.class));
-
+                    finish();
                     return true;
-                }
-                if(menuItem.getItemId() == R.id.idtela02){
-                    drawerLayout.closeDrawers();
+                } else if (id == R.id.idtela02) {
                     startActivity(new Intent(Tela03.this, Tela02.class));
-
+                    finish();
                     return true;
-                }
-                if(menuItem.getItemId() == R.id.idtela03){
-                    drawerLayout.closeDrawers();
-
-
+                } else if (id == R.id.idtela03) {
                     return true;
-
+                } else if (id == R.id.idquiz) {
+                    startActivity(new Intent(Tela03.this, Quiz.class));
+                    finish();
+                    return true;
+                } else if (id == R.id.idsobre) {
+                    startActivity(new Intent(Tela03.this, Tela04.class));
+                    finish();
+                    return true;
                 }
                 return false;
-
-
-
             }
         });
 

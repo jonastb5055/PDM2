@@ -36,6 +36,7 @@ public class Tela02 extends AppCompatActivity implements MediaPlayer.OnCompletio
 
     private Toolbar toolbar;
     private MediaPlayer mediaPlayer;
+
     private SeekBar seekBar;
     private Handler handler;
     private boolean flag;
@@ -123,8 +124,9 @@ public class Tela02 extends AppCompatActivity implements MediaPlayer.OnCompletio
 
         placarTempoAtual = findViewById(R.id.textView3);
         placarTempoRestante = findViewById(R.id.textView4);
-
-        //mapeamos textview
+        placarTempoAtual.setText("00:00");
+        placarTempoRestante.setText("-00:00");
+        textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
 
         drawerLayout = findViewById(R.id.iddrawer3);
         navigationView = findViewById(R.id.nv2);
@@ -141,26 +143,27 @@ public class Tela02 extends AppCompatActivity implements MediaPlayer.OnCompletio
         navigationView.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem menuItem) {
-
-                if(menuItem.getItemId() == R.id.idhome){
-                    drawerLayout.closeDrawers();
+                int id = menuItem.getItemId();
+                drawerLayout.closeDrawers();
+                if (id == R.id.idhome) {
                     startActivity(new Intent(Tela02.this, TelaHome.class));
-
+                    finish();
                     return true;
-                }
-                if(menuItem.getItemId() == R.id.idtela02){
-                    drawerLayout.closeDrawers();
-
+                } else if (id == R.id.idtela02) {
                     return true;
-                }
-                if(menuItem.getItemId() == R.id.idtela03){
-                    drawerLayout.closeDrawers();
+                } else if (id == R.id.idtela03) {
                     startActivity(new Intent(Tela02.this, Tela03.class));
-
+                    finish();
+                    return true;
+                } else if (id == R.id.idquiz) {
+                    startActivity(new Intent(Tela02.this, Quiz.class));
+                    finish();
+                    return true;
+                } else if (id == R.id.idsobre) {
+                    startActivity(new Intent(Tela02.this, Tela04.class));
+                    finish();
                     return true;
                 }
-
-
                 return false;
             }
         });
@@ -168,52 +171,38 @@ public class Tela02 extends AppCompatActivity implements MediaPlayer.OnCompletio
     }
 
     public String formatarTempo(int tempo){
-        int segundos = tempo/1000;
-        int minutos = tempo/60;
-        segundos = segundos%60;
-        String tempoFormatado = String.format("%02d:%02d", minutos, segundos);
-        return tempoFormatado;
-
-        //esse metodo formatar tempo vai receber como parametro de entrada
-        //um tempo em milisegundos e coloca uma string formatado em segundos minutos
-
+        int totalSegundos = tempo / 1000;
+        int minutos = totalSegundos / 60;
+        int segundos = totalSegundos % 60;
+        return String.format("%02d:%02d", minutos, segundos);
     }
 
-
-
-
+    @Override
     public boolean onOptionsItemSelected(MenuItem item){
-
-        //trata das acoes do menu overflow que e o menu que aparece na toolbar
-
         int id = item.getItemId();
         if (id == android.R.id.home){
             finish();
-            //vai pra home
-
+            return true;
         }
-        if(id == R.id.id001);{
+        if (id == R.id.id001){
             play();
-            //chamando metodo play
+            return true;
         }
-        if(id == R.id.id003){
-           stop();
-        }
-        if(id == R.id.id002){
-            //mediaplayer se nao for nula
-            //da pause
-            if(mediaPlayer!=null && mediaPlayer.isPlaying()){
+        if (id == R.id.id002){
+            if (mediaPlayer != null && mediaPlayer.isPlaying()){
                 mediaPlayer.pause();
             }
+            return true;
         }
-        return false;
-
+        if (id == R.id.id003){
+            stop();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
+
+    @Override
     public boolean onCreateOptionsMenu(Menu menu){
-
-        //menu que infla os icones na actionbar metodo inflate menumenumenu
-        //înfla na toolbar os icones que vao aparecer
-
         MenuInflater menuInflater = getMenuInflater();
         menuInflater.inflate(R.menu.menu, menu);
         return true;
@@ -221,35 +210,29 @@ public class Tela02 extends AppCompatActivity implements MediaPlayer.OnCompletio
 
     @Override
     public void onCompletion(MediaPlayer mp) {
-
-        //e chamado quando a musica termina quando o mediaplayer termina de tocar totalmente a musica ele chama o
-        //on completion
-
         handler.removeCallbacks(this);
-        //handler fica atualizando a seekbar a cada um segundo
-        mediaPlayer.release();
-        //libero o recurso libero memoria
-        mediaPlayer = null;
-        //joga pra nulo
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
         seekBar.setProgress(0);
         indiceLista++;
-        //aumenta o indicedalista pra ir pra proxima
-        if(indiceLista>=lista.size()){
-            indiceLista=0;
-            //lista circular, quando for pro final da lista vai pra primeira musica
+        if (indiceLista >= lista.size()) {
+            indiceLista = 0;
         }
-        textoMusicaSeleciona.setText("Música Selecionado: "+lista.get(indiceLista).getNome());
-        stop();
-
+        textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
         play();
-
-
-
     }
 
     @Override
     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-
+        if (fromUser && mediaPlayer != null) {
+            int tempoAtual = progress;
+            int duracao = mediaPlayer.getDuration();
+            int tempoRestante = Math.max(0, duracao - tempoAtual);
+            placarTempoAtual.setText(formatarTempo(tempoAtual));
+            placarTempoRestante.setText("-" + formatarTempo(tempoRestante));
+        }
     }
 
     @Override
@@ -259,141 +242,119 @@ public class Tela02 extends AppCompatActivity implements MediaPlayer.OnCompletio
 
     @Override
     public void onStopTrackingTouch(SeekBar seekBar) {
-        if(mediaPlayer!=null){
+        if (mediaPlayer != null) {
             mediaPlayer.seekTo(seekBar.getProgress());
-           //botar a seekbar onde colocar
+            int tempoAtual = mediaPlayer.getCurrentPosition();
+            int duracao = mediaPlayer.getDuration();
+            int tempoRestante = Math.max(0, duracao - tempoAtual);
+            placarTempoAtual.setText(formatarTempo(tempoAtual));
+            placarTempoRestante.setText("-" + formatarTempo(tempoRestante));
         }
-
     }
 
     @Override
     public void run() {
-
-
-
-        if(mediaPlayer!= null){
-
-            //atualiza o placar
-
+        if (mediaPlayer != null) {
             int tempoAtual = mediaPlayer.getCurrentPosition();
             int duracao = mediaPlayer.getDuration();
-            int tempoRestante = duracao - tempoAtual;
+            int tempoRestante = Math.max(0, duracao - tempoAtual);
+
             placarTempoAtual.setText(formatarTempo(tempoAtual));
-            placarTempoRestante.setText("-"+formatarTempo(tempoRestante));
+            placarTempoRestante.setText("-" + formatarTempo(tempoRestante));
 
-            //seta o progresso na seekbar baseado na mediaplayer
+            seekBar.setProgress(tempoAtual);
 
-
-            seekBar.setProgress(mediaPlayer.getCurrentPosition());
-
-            //faz a retrochamada a cada um segundo (1000 milisegundos)
-            handler.postDelayed(this, 1000);
+            if (mediaPlayer.isPlaying()) {
+                handler.postDelayed(this, 1000);
+            }
         }
-
     }
 
     @Override
     public void onClick(View v) {
-
-        //um if pra cada card com um indicedalista e ao ser tocado altera o nome da musica e atribui a musica
-
-        if(v == card1)
-        {
+        if (v == card1) {
             indiceLista = 0;
-            textoMusicaSeleciona.setText(lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             musica = lista.get(indiceLista).getMusica();
-
-
-        }
-        if(v == card2)
-        {
+            stop();
+            play();
+        } else if (v == card2) {
             indiceLista = 1;
-            textoMusicaSeleciona.setText(lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             musica = lista.get(indiceLista).getMusica();
-
-        }if(v == card3)
-        {
+            stop();
+            play();
+        } else if (v == card3) {
             indiceLista = 2;
-            textoMusicaSeleciona.setText(lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             musica = lista.get(indiceLista).getMusica();
-
-        }if(v == card4)
-        {
+            stop();
+            play();
+        } else if (v == card4) {
             indiceLista = 3;
-            textoMusicaSeleciona.setText(lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             musica = lista.get(indiceLista).getMusica();
-
-        }if(v == card5)
-        {
+            stop();
+            play();
+        } else if (v == card5) {
             indiceLista = 4;
-            textoMusicaSeleciona.setText(lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             musica = lista.get(indiceLista).getMusica();
-
-        }
-        if(v == imgPreview){
+            stop();
+            play();
+        } else if (v == imgPreview) {
             indiceLista--;
-            if(indiceLista<0){
-                indiceLista = lista.size()-1;
+            if (indiceLista < 0) {
+                indiceLista = lista.size() - 1;
             }
-            textoMusicaSeleciona.setText("Música Selecionado: "+lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             stop();
             play();
-        }
-
-        if(v == imgNext){
+        } else if (v == imgNext) {
             indiceLista++;
-            if(indiceLista>=lista.size()){
-                indiceLista=0;
+            if (indiceLista >= lista.size()) {
+                indiceLista = 0;
             }
-            textoMusicaSeleciona.setText("Música Selecionado: "+lista.get(indiceLista).getNome());
+            textoMusicaSeleciona.setText("Música Selecionada: " + lista.get(indiceLista).getNome());
             stop();
             play();
         }
-
     }
 
-    public void play(){
-
-        //sao metodos que a gente criou pra ser chamado toda hora
-        //cria musica
-        //seta o titulo
-        //1 de 5 2 de 5
-
-        if(mediaPlayer == null){
+    public void play() {
+        if (mediaPlayer == null) {
             mediaPlayer = MediaPlayer.create(this, lista.get(indiceLista).getMusica());
-            //textoMusicaTocando.setText("Música Tocando:"+lista.get(indiceLista).getNome());
             toolbar.setTitle(lista.get(indiceLista).getNome());
-            int x = indiceLista;
-            x++;
-            toolbar.setSubtitle(Integer.toString(x)+" de "+Integer.toString(lista.size()));
+            int x = indiceLista + 1;
+            toolbar.setSubtitle(x + " de " + lista.size());
             mediaPlayer.setOnCompletionListener(this);
-            //escutador de evento da musica
-            seekBar.setMax(mediaPlayer.getDuration());
-            //seta a seekbar pelo tamanho da musica
+            int duracao = mediaPlayer.getDuration();
+            seekBar.setMax(duracao);
+            placarTempoAtual.setText(formatarTempo(0));
+            placarTempoRestante.setText("-" + formatarTempo(duracao));
             handler.post(this);
-            //chama o run pra atualizar a seekbar
             mediaPlayer.start();
-            //chama a musica
-
-        }else if(mediaPlayer.isPlaying()){
+        } else if (!mediaPlayer.isPlaying()) {
             mediaPlayer.start();
             handler.post(this);
         }
     }
 
-    public void  stop(){
-        //ele verifica se ta nulo
-        //depois da um stop da um release depois ele aponta pra nulo
-        if(mediaPlayer != null){
+    public void stop() {
+        handler.removeCallbacks(this);
+        if (mediaPlayer != null) {
             mediaPlayer.stop();
             mediaPlayer.release();
             mediaPlayer = null;
         }
+        seekBar.setProgress(0);
+        placarTempoAtual.setText("00:00");
+        placarTempoRestante.setText("-00:00");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stop();
     }
 }
-
-
-
-
-
-//222

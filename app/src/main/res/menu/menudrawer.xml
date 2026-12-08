@@ -13,4 +13,12 @@
         android:id="@+id/idtela03"
         android:icon="@drawable/arrow_right_24px"
         android:title="slides" />
+    <item
+        android:id="@+id/idquiz"
+        android:icon="@drawable/quiz_24px"
+        android:title="quiz" />
+    <item
+        android:id="@+id/idsobre"
+        android:icon="@drawable/info_24px"
+        android:title="sobre" />
 </menu>

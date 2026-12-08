@@ -2,7 +2,7 @@
     <string name="app_name">ProjetoBDMI</string>
     <string name="open">Abrir</string>
     <string name="close">Fechar</string>
-    <string name="oi">Bem vindo a Tela Home</string>
+    <string name="oi">Bem-vindo ao App</string>
     <string name="nome">Jonas</string>
-    <string name="email">jonas.barchuk@alunos.ifsuldeminas.edu.br</string>
+    <string name="email"></string>
 </resources>
